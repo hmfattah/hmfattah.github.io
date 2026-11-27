@@ -14,11 +14,27 @@
   --bg: #ffffff;
   --highlight: #ffc53d;      /* attention color for interactive callouts */
   --highlight-text: #1f2328;
+  --chip-bg: #eaf4f7;        /* tags, course codes */
+  --chip-text: #1f5f75;
+
+  /* Type scale for entries (About, Research, Publications) */
+  --fs-title: 1rem;          /* entry titles */
+  --fs-detail: 0.9375rem;    /* bullets, course names, lists */
+  --fs-meta: 0.875rem;       /* organization, dates, semesters */
+  --fs-chip: 0.8125rem;      /* tags, course codes */
+  --fs-caption: 0.8125rem;   /* photo captions, small labels, footer */
 
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --page-width: 1180px;
-  --sidebar-width: 220px;
+  /* Layout sizes in rem so they scale with the base font size */
+  --page-width: 73.75rem;
+  --sidebar-width: 13.75rem;
   --gutter: 2rem;
+  --card-pad: 1rem 1.2rem;   /* inner spacing of every bordered card */
+
+  /* Shading: one border tone and two soft shadows, used by every card and photo */
+  --card-border: #d9dee2;
+  --shadow: 0 1px 2px rgba(31, 45, 61, 0.08), 0 4px 12px rgba(31, 45, 61, 0.09);
+  --shadow-hover: 0 2px 4px rgba(31, 45, 61, 0.08), 0 10px 24px rgba(31, 45, 61, 0.14);
 }
 
 *,
@@ -28,8 +44,10 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: 110%; /* ~17.6px: the whole site at the "110% zoom" look */
   -webkit-text-size-adjust: 100%;
+  /* In-page links (e.g. #posters) stop below the fixed header */
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -58,7 +76,11 @@ img {
 
 /* ---------- Masthead / top navigation ---------- */
 
+/* Stays fixed at the top of the window while the page scrolls */
 .masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: 1px solid var(--border);
   background: var(--bg);
 }
@@ -156,14 +178,14 @@ img {
 
 .sidebar {
   position: sticky;
-  top: 2rem;
+  top: 6.5rem; /* header height + gap */
   align-self: start;
   font-size: 0.875rem;
 }
 
 .author__avatar img {
-  width: 175px;
-  height: 175px;
+  width: 11rem;
+  height: 11rem;
   object-fit: cover;
   border-radius: 50%;
   padding: 5px;
@@ -230,7 +252,7 @@ img {
 /* ---------- Main content ---------- */
 
 .content {
-  max-width: 780px;
+  max-width: 48.75rem;
   font-size: 1.0625rem;
 }
 
@@ -242,9 +264,14 @@ img {
 }
 
 .content h2 {
-  margin: 2rem 0 0.5rem;
+  margin: 2rem 0 0.75rem;
   font-size: 1.35rem;
   color: var(--heading);
+}
+
+/* A section heading right under the page title needs less space */
+.content h1 + h2 {
+  margin-top: 0.75rem;
 }
 
 .content p {
@@ -266,31 +293,134 @@ img {
 }
 
 .section-note {
-  font-size: 0.9rem;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 
-.more-link {
-  margin-top: 1rem;
+.content .more-link {
+  margin: 1rem 0 0;
   font-weight: 600;
 }
 
-.more-link a {
+/* "More ... →" links, as a paragraph or inside a sentence */
+.more-link a,
+a.more-inline {
+  font-weight: 600;
   text-decoration: none;
 }
 
-.plain-list li {
-  margin: 0.45rem 0;
+.more-link a:hover,
+a.more-inline:hover {
+  text-decoration: underline;
+}
+
+.content .plain-list {
+  font-size: var(--fs-detail);
+}
+
+.content .plain-list li {
+  margin: 0.35rem 0;
 }
 
 /* Timeline-style entries (education, experience, projects) */
 .entry {
-  padding: 0.9rem 0;
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--border);
 }
 
 .entry:last-child {
   border-bottom: 0;
+}
+
+/* The section heading provides the space above and below a list */
+.entries > .entry:first-child,
+.pub-list > .pub:first-child {
+  padding-top: 0;
+}
+
+.entries > .entry:last-child,
+.pub-list > .pub:last-child {
+  padding-bottom: 0;
+}
+
+/* List without divider lines between entries */
+.entries--plain .entry {
+  border-bottom: 0;
+  padding: 0.5rem 0;
+}
+
+/* Experience: bullets and course lists share one smaller size */
+.content .entries--experience ul:not(.course-list) {
+  margin-top: 0.35rem;
+  font-size: var(--fs-detail);
+}
+
+.content .entries--experience li {
+  margin: 0.15rem 0;
+}
+
+/* Course list: code | name | semesters */
+.content .course-list {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.content .course-list li {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr) auto;
+  column-gap: 0.9rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: var(--fs-detail);
+}
+
+.content .course-list li:last-child {
+  border-bottom: 0;
+}
+
+.course__code {
+  justify-self: start;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: var(--fs-chip);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.course__terms {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Small organization logo before an entry's organization line */
+.entry__logo {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.45rem;
+  object-fit: contain;
+  vertical-align: -0.3rem;
+}
+
+/* Wide logo lockups (e.g. NSF | ACCESS) */
+.entry__logo--lockup {
+  width: auto;
+  height: 1.375rem;
+  margin-right: 0.6rem;
+  vertical-align: -0.375rem;
+}
+
+/* Wordmark logos (wider than tall) */
+.entry__logo--wide {
+  width: auto;
+  height: 0.75rem;
+  vertical-align: -0.06rem;
 }
 
 .entry__head {
@@ -303,28 +433,37 @@ img {
 
 .content .entry__title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--fs-title);
   line-height: 1.4;
   color: var(--heading);
 }
 
+/* Linked titles look like other titles; a small arrow marks the link */
 .entry__title a {
   color: inherit;
-  text-decoration-color: var(--nav-bar);
+  text-decoration: none;
+}
+
+.entry__title a[target="_blank"]::after {
+  content: "\2197";
+  margin-left: 0.3rem;
+  font-size: 0.8em;
+  color: var(--muted);
 }
 
 .entry__title a:hover {
   color: var(--link-hover);
+  text-decoration: underline;
 }
 
 .entry__date {
-  font-size: 0.9rem;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 
 .content .entry__org {
   margin: 0.1rem 0 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 
@@ -334,7 +473,7 @@ img {
 }
 
 .content .entry__skills {
-  font-size: 0.85rem;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 
@@ -342,7 +481,7 @@ img {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1.25rem;
-  font-size: 0.92rem;
+  font-size: var(--fs-detail);
 }
 
 .entry__links a {
@@ -370,33 +509,68 @@ img {
   margin: 0;
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
-  background: #eaf4f7;
-  color: #1f5f75;
-  font-size: 0.85rem;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: var(--fs-chip);
 }
 
 .content .skill-group {
-  margin: 1.1rem 0 0;
-  font-size: 0.95rem;
+  margin: 1rem 0 0;
+  font-size: var(--fs-title);
   color: var(--heading);
 }
 
-/* Featured project card */
+/* Project cards (Research): thin border, no fill */
+.projects {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.content .project {
+  margin: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  background: var(--bg);
+}
+
+.project + .projects {
+  margin-top: 0.9rem;
+}
+
+.content .project p {
+  margin: 0.4rem 0 0;
+}
+
+/* Plain paragraphs match the bullets; labelled lines keep their own size */
+.content .project p:not([class]) {
+  font-size: var(--fs-detail);
+}
+
+
+
+.content .project ul {
+  margin-top: 0.4rem;
+  font-size: var(--fs-detail);
+}
+
+.content .project .entry__org {
+  margin-top: 0.1rem;
+}
+
+/* Featured project: text on the left, photo on the right */
 .feature-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px;
-  gap: 1.25rem;
-  margin: 0.75rem 0 0.5rem;
-  padding: 1.25rem 1.4rem;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--link);
-  border-radius: 8px;
-  background: #f8fbfc;
+  grid-template-columns: minmax(0, 1fr) 10.5rem;
+  column-gap: 1.25rem;
+  row-gap: 0.9rem;
 }
 
 .content .eyebrow {
   margin: 0 0 0.2rem;
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -404,44 +578,123 @@ img {
 }
 
 .content .feature-card__title {
-  margin: 0 0 0.5rem;
-  font-size: 1.15rem;
-  line-height: 1.35;
+  margin: 0 0 0.3rem;
+  font-size: var(--fs-title);
+  line-height: 1.4;
   color: var(--heading);
 }
 
 .content .feature-card p {
-  margin: 0.5rem 0 0;
+  margin: 0.4rem 0 0;
 }
 
+/* Photo sits in the vertical middle of the card's right column */
 .feature-card__figure {
+  align-self: center;
   margin: 0;
+}
+
+.feature-card__figure a {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
 }
 
 .feature-card__figure img {
   width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: 6px;
+  height: auto; /* show the whole photo, uncropped */
+  transition: transform 0.3s ease;
+}
+
+.feature-card__figure a:hover img,
+.feature-card__figure a:focus-visible img {
+  transform: scale(1.04);
+}
+
+/* Small "expand" icon hints that the photo opens larger */
+.feature-card__zoom {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.8rem;
 }
 
 .feature-card__figure figcaption {
   margin-top: 0.35rem;
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+/* Row of three project screenshots (click to open full size) */
+.shots {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+/* Inside the featured card, the card's own gap already spaces the row */
+.feature-card .shots {
+  margin-top: 0;
+}
+
+.shot {
+  margin: 0;
+}
+
+.shot a {
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.shot a:hover img,
+.shot a:focus-visible img {
+  border-color: var(--link);
+  box-shadow: var(--shadow-hover);
+}
+
+.shot img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.content .shot figcaption {
+  margin-top: 0.3rem;
+  font-size: var(--fs-caption);
   line-height: 1.3;
   color: var(--muted);
 }
 
 /* Publication lists */
 .pub-list {
-  margin: 0.25rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .content .pub {
   margin: 0;
-  padding: 0.8rem 0;
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -457,28 +710,34 @@ img {
 }
 
 .pub__title {
-  font-weight: 600;
-  line-height: 1.45;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.4;
   color: var(--heading);
 }
 
 .pub__authors {
   margin-top: 0.15rem;
-  font-size: 0.92rem;
+  font-size: var(--fs-detail);
 }
 
 .pub__venue {
-  font-size: 0.92rem;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 
 .pub__links {
   margin-top: 0.2rem;
-  font-size: 0.88rem;
+  font-size: var(--fs-detail);
 }
 
 .pub__links a {
   margin-right: 0.9rem;
+  text-decoration: none;
+}
+
+.pub__links a:hover {
+  text-decoration: underline;
 }
 
 /* Buttons */
@@ -497,7 +756,7 @@ img {
   border-radius: 6px;
   background: var(--link);
   color: #fff;
-  font-size: 0.95rem;
+  font-size: var(--fs-detail);
   font-weight: 600;
   text-decoration: none;
 }
@@ -514,7 +773,7 @@ img {
 }
 
 .btn--ghost:hover {
-  background: #eaf4f7;
+  background: var(--chip-bg);
   color: var(--link-hover);
 }
 
@@ -524,8 +783,10 @@ img {
   width: 100%;
   height: 85vh;
   min-height: 600px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
 }
 
 .pdf-fallback {
@@ -554,6 +815,263 @@ img {
 .content h1.hook span {
   display: block;
   text-wrap: balance; /* if a half must wrap (phones), split it evenly */
+}
+
+/* ---------- Teaching page ---------- */
+
+/* Philosophy motto */
+.content .pull-quote {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--heading);
+}
+
+.content .pull-quote p {
+  margin: 0;
+}
+
+/* Four teaching principles */
+.principles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  grid-auto-rows: 1fr;
+  margin-top: 1rem;
+}
+
+.principle {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding: var(--card-pad);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.principle__icon,
+.artifact__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 0.95rem;
+}
+
+.content .principle__title {
+  margin: 0.15rem 0 0;
+  font-size: var(--fs-title);
+  line-height: 1.4;
+  color: var(--heading);
+}
+
+.content .principle p {
+  margin: 0.3rem 0 0;
+  font-size: var(--fs-detail);
+}
+
+/* Number tiles (at a glance, survey highlights) */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.stats--glance {
+  margin-top: 2rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--card-pad);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.stat__value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--chip-text);
+}
+
+.stat__label {
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* Artifact cards */
+.artifacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  grid-auto-rows: 1fr;
+}
+
+.artifact {
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-pad);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.artifact:hover {
+  border-color: var(--nav-bar);
+  box-shadow: var(--shadow-hover);
+}
+
+.content .artifact__kind {
+  margin: 0.75rem 0 0.1rem;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+
+/* Each part reserves the same number of lines in every card, so titles,
+   subtitles, and descriptions line up (shorter text is padded with space) */
+.content .artifact__title {
+  min-height: 2.8em;          /* 2 lines */
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.4;
+  color: var(--heading);
+}
+
+.content .artifact__sub {
+  min-height: 3.2em;          /* 2 lines */
+  margin: 0.2rem 0 0;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.content .artifact__desc {
+  min-height: 9.6em;          /* 6 lines */
+  margin: 0.5rem 0 0;
+  font-size: var(--fs-detail);
+  line-height: 1.6;
+}
+
+/* Link sits at the bottom so cards in a row line up */
+.artifact__link {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: var(--fs-detail);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.artifact__link i {
+  font-size: 0.8em;
+  transition: transform 0.2s ease;
+}
+
+.artifact__link:hover {
+  text-decoration: underline;
+}
+
+.artifact__link:hover i {
+  transform: translateX(3px);
+}
+
+/* Student quotes */
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.content .quote {
+  margin: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-detail);
+  font-style: italic;
+}
+
+.content .quote p {
+  margin: 0;
+}
+
+.stats + .quotes,
+.section-note + .stats {
+  margin-top: 0.9rem;
+}
+
+/* Student feedback -> what changed */
+.changes {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1rem;
+  padding: var(--card-pad);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.content .change p {
+  margin: 0;
+  font-size: var(--fs-detail);
+}
+
+.change__said {
+  font-style: italic;
+}
+
+.change__context {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: var(--fs-meta);
+  font-style: normal;
+  color: var(--muted);
+}
+
+.change__label {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: var(--fs-caption);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.change__did .change__label {
+  color: var(--link);
+}
+
+.change__arrow {
+  color: var(--nav-bar);
 }
 
 /* ---------- Photo gallery (mosaic) ---------- */
@@ -587,6 +1105,7 @@ img {
   overflow: hidden;
   border-radius: 6px;
   background: var(--border);
+  box-shadow: var(--shadow);
 }
 
 .gallery__item--feature {
@@ -638,7 +1157,7 @@ img {
   padding: 1.75rem 0.75rem 0.6rem;
   background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.65));
   color: #fff;
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
   line-height: 1.3;
   pointer-events: none;
   opacity: 0;
@@ -715,6 +1234,11 @@ img {
   border: 0;
   background: transparent;
   overflow: hidden;
+}
+
+.lightbox.is-single .lightbox__prev,
+.lightbox.is-single .lightbox__next {
+  display: none;
 }
 
 .lightbox[open] {
@@ -800,9 +1324,14 @@ img {
   z-index: 3;
 }
 
+/* Large, easy-to-hit close button */
 .lightbox__close {
   top: 1rem;
   right: 1rem;
+  width: 56px;
+  height: 56px;
+  font-size: 2.6rem;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 /* Zoom controls: [-] 100% [+] */
@@ -868,7 +1397,7 @@ img {
 .site-footer {
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
 }
 
 .site-footer__inner {
@@ -878,6 +1407,12 @@ img {
 }
 
 /* ---------- Responsive ---------- */
+
+@media (max-height: 640px) {
+  .sidebar {
+    position: static;
+  }
+}
 
 @media (max-width: 860px) {
   :root {
@@ -914,8 +1449,8 @@ img {
   }
 
   .author__avatar img {
-    width: 96px;
-    height: 96px;
+    width: 6rem;
+    height: 6rem;
     padding: 3px;
   }
 
@@ -932,7 +1467,16 @@ img {
   }
 
   .feature-card__figure {
-    max-width: 220px;
+    max-width: 10.5rem;
+  }
+
+  .artifacts,
+  .quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .author__links {
@@ -959,9 +1503,132 @@ img {
   .content h1.hook {
     font-size: 1.55rem;
   }
+
+  /* Pages other than Home: shrink the author card so content comes first */
+  body:not(.home) .page {
+    row-gap: 1.25rem;
+  }
+
+  body:not(.home) .sidebar {
+    align-items: start;
+    padding-bottom: 1rem;
+  }
+
+  body:not(.home) .author__avatar {
+    grid-row: span 2;
+  }
+
+  body:not(.home) .author__avatar img {
+    width: 4rem;
+    height: 4rem;
+    padding: 2px;
+  }
+
+  body:not(.home) .author__name {
+    font-size: 1rem;
+    margin-bottom: 0;
+  }
+
+  body:not(.home) .author__bio,
+  body:not(.home) .author__email {
+    font-size: 0.8125rem;
+  }
+
+  body:not(.home) .author__email {
+    margin-top: 0;
+  }
+
+  /* Links become a row of icons; Tucson / University lines are hidden */
+  body:not(.home) .author__links {
+    grid-column: 2;
+    column-gap: 0.9rem;
+    margin-top: 0.4rem;
+  }
+
+  body:not(.home) .author__links li:has(> span) {
+    display: none;
+  }
+
+  body:not(.home) .author__links li {
+    margin: 0;
+  }
+
+  body:not(.home) .author__links a {
+    font-size: 0; /* hides the label visually; screen readers still read it */
+  }
+
+  body:not(.home) .author__links i {
+    width: auto;
+    font-size: 1.2rem;
+  }
 }
 
 @media (max-width: 560px) {
+  /* Phones: normal 100% text size (the 110% scale is for larger screens) */
+  html {
+    font-size: 100%;
+  }
+
+  /* Teaching page: single column */
+  .principles,
+  .artifacts,
+  .quotes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .content .artifact__title,
+  .content .artifact__sub,
+  .content .artifact__desc {
+    min-height: 0;
+  }
+
+  .change {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .change__arrow {
+    transform: rotate(90deg);
+    justify-self: start;
+  }
+
+  /* Screenshots: swipe sideways instead of shrinking to tiny tiles */
+  .shots {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 78%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.4rem;
+  }
+
+  .shot {
+    scroll-snap-align: start;
+  }
+
+  /* Course list: semesters move under the course name */
+  .content .course-list li {
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    column-gap: 0.6rem;
+  }
+
+  .course__terms {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  /* Tighter header so the fixed bar takes less of a small screen */
+  .masthead__inner {
+    padding-top: 0.6rem;
+    padding-bottom: 0.45rem;
+    row-gap: 0.15rem;
+  }
+
+  .site-title {
+    font-size: 1.05rem;
+  }
+
   .gallery {
     --cols: 2;
     --gap: 0.5rem;

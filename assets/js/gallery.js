@@ -1,7 +1,9 @@
-// Gallery lightbox: click a photo to view it larger, zoom in/out, and drag to pan.
+// Photo lightbox: click a photo to view it larger, zoom in/out, and drag to pan.
+// Works for the home page gallery (.gallery__item) and single photos (.lightbox-item).
 // Without JavaScript, each photo link simply opens the image file.
 (function () {
-  var items = Array.prototype.slice.call(document.querySelectorAll(".gallery__item"));
+  var LINK = ".gallery__link, .lightbox-link";
+  var items = Array.prototype.slice.call(document.querySelectorAll(".gallery__item, .lightbox-item"));
   var dialog = document.querySelector(".lightbox");
   if (!items.length || !dialog || typeof dialog.showModal !== "function") return;
 
@@ -11,6 +13,9 @@
   var zoomOutBtn = dialog.querySelector(".lightbox__zoom-out");
   var zoomLevel = dialog.querySelector(".lightbox__zoom-level");
   var current = 0;
+
+  // One photo only: hide the previous/next arrows
+  if (items.length < 2) dialog.classList.add("is-single");
 
   // ---------- Zoom & pan ----------
   var LEVELS = [1, 1.5, 2, 3, 4]; // steps used by the +/- buttons and keys
@@ -106,7 +111,7 @@
   // ---------- Opening & navigating ----------
   function show(index) {
     current = (index + items.length) % items.length;
-    var link = items[current].querySelector(".gallery__link");
+    var link = items[current].querySelector(LINK);
     var thumb = link.querySelector("img");
     var text = items[current].querySelector("figcaption");
     img.src = link.getAttribute("href");
@@ -116,7 +121,7 @@
   }
 
   items.forEach(function (item, index) {
-    item.querySelector(".gallery__link").addEventListener("click", function (event) {
+    item.querySelector(LINK).addEventListener("click", function (event) {
       event.preventDefault();
       show(index);
       dialog.showModal();
@@ -128,14 +133,14 @@
   dialog.querySelector(".lightbox__next").addEventListener("click", function () { show(current + 1); });
   dialog.addEventListener("close", resetZoom);
 
-  // Click on the dark backdrop closes the viewer
+  // Clicking anywhere outside the photo and the buttons closes the viewer
   dialog.addEventListener("click", function (event) {
-    if (event.target === dialog) dialog.close();
+    if (!event.target.closest(".lightbox__img, .lightbox__btn, .lightbox__zoom")) dialog.close();
   });
 
   dialog.addEventListener("keydown", function (event) {
-    if (event.key === "ArrowLeft") show(current - 1);
-    if (event.key === "ArrowRight") show(current + 1);
+    if (items.length > 1 && event.key === "ArrowLeft") show(current - 1);
+    if (items.length > 1 && event.key === "ArrowRight") show(current + 1);
     if (event.key === "+" || event.key === "=") stepZoom(1);
     if (event.key === "-" || event.key === "_") stepZoom(-1);
     if (event.key === "0") resetZoom();
