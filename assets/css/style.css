@@ -257,7 +257,7 @@ img {
 }
 
 .content h1 {
-  margin: 0 0 0.75rem;
+  margin: 0 0 1.25rem;
   font-size: 1.85rem;
   line-height: 1.25;
   color: var(--heading);
@@ -523,7 +523,7 @@ a.more-inline:hover {
 /* Project cards (Research): thin border, no fill */
 .projects {
   display: grid;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .content .project {
@@ -537,7 +537,7 @@ a.more-inline:hover {
 }
 
 .project + .projects {
-  margin-top: 0.9rem;
+  margin-top: 1rem;
 }
 
 .content .project p {
@@ -803,7 +803,7 @@ a.more-inline:hover {
 
 /* Hook: personal motto used as the home page headline */
 .content h1.hook {
-  margin: 0.25rem 0 1.5rem;
+  margin: 0.25rem 0 1.25rem;
   font-size: 2rem;
   font-weight: 600;
   line-height: 1.3;
@@ -837,7 +837,7 @@ a.more-inline:hover {
 .principles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1rem;
   grid-auto-rows: 1fr;
   margin-top: 1rem;
 }
@@ -881,11 +881,11 @@ a.more-inline:hover {
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .stats--glance {
-  margin-top: 0.25rem;
+  margin-top: 0;
 }
 
 /* Philosophy follows the stats + link, so give it a section-size gap */
@@ -921,7 +921,7 @@ a.more-inline:hover {
 .artifacts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1rem;
   grid-auto-rows: 1fr;
 }
 
@@ -1001,8 +1001,8 @@ a.more-inline:hover {
 .quotes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin-top: 0.9rem;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .content .quote {
@@ -1022,13 +1022,13 @@ a.more-inline:hover {
 
 .stats + .quotes,
 .section-note + .stats {
-  margin-top: 0.9rem;
+  margin-top: 1rem;
 }
 
 /* Student feedback -> what changed */
 .changes {
   display: grid;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .change {
@@ -1101,7 +1101,7 @@ a.more-inline:hover {
   grid-auto-rows: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols) * 0.75);
   grid-auto-flow: dense;
   gap: var(--gap);
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 
 .gallery__item {
