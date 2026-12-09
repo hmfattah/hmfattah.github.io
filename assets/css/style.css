@@ -885,6 +885,11 @@ a.more-inline:hover {
 }
 
 .stats--glance {
+  margin-top: 0.25rem;
+}
+
+/* Philosophy follows the stats + link, so give it a section-size gap */
+#philosophy {
   margin-top: 2rem;
 }
 
